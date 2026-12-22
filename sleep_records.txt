@@ -1,2 +1,4 @@
-Username       Gender  Age  Category       Total   Average  Lowest     Hrs    Highest    Hrs    Status         Recommendation
-Alex           M       30   Adult          49.00   7.00     Monday     7.00   Monday     7.00   Within Recommended RangeJust maintain it! Your weekly sleep habit is healthy.
+Username       Gender  Age  Category       Total   Average  Lowest     Hrs    Highest    Hrs    Status                           Recommendation
+Alex           M       30   Adult          49.00   7.00     Monday     5.00   Sunday     9.00   Within Recommended Range         Just maintain it! Your weekly sleep habit is healthy.
+Alex           M       31   Adult          59.00   8.43     Monday     8.00   Tuesday    10.00  Within Recommended Range         Just maintain it! Your weekly sleep habit is healthy.
+Alex           M       30   Adult          41.00   5.86     Monday     5.00   Sunday     7.00   Below Recommended Range          Please sleep more and keep a consistent bedtime.

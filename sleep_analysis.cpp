@@ -1,4 +1,4 @@
- #include "sleep_intelligo.h"
+#include "sleep_intelligo.h"
 #include <iostream>
 #include <iomanip>
 #include <cctype>
@@ -250,6 +250,11 @@ void generateGoodPerformanceReport(const UserProfile& profile,
         return;
     }
 
+    if(!eval.isGoodPerformance){
+        std::cout<<"\nNo good performance report: your weekly average is outside the target range.\n";
+        return;
+    }
+
     std::cout << "\n============================================\n";
     std::cout << "       GOOD PERFORMANCE SLEEP REPORT        \n";
     std::cout << "============================================\n";
@@ -258,8 +263,7 @@ void generateGoodPerformanceReport(const UserProfile& profile,
               << " (" << profile.ageCategory << ")\n";
     std::cout << std::fixed << std::setprecision(2);
     std::cout << "Weekly Average : " << data.weeklyAverage << " hrs/day\n";
-    std::cout << "Result         : "
-              << (eval.isGoodPerformance ? "PASS - Good Performance!" : "NEEDS IMPROVEMENT") << "\n";
+    std::cout << "Result         : PASS - Good Performance!\n";
     std::cout << "Advice         : " << eval.recommendation << "\n";
     std::cout << "============================================\n";
 }
@@ -311,6 +315,3 @@ void runPatientSession(UserProfile& profile,
         }
     } while (choice != 8);
 }
-
-
-

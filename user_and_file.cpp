@@ -44,26 +44,31 @@ void exportReport(const std::string& reportFilename) {
                << std::setw(8) << "Total" << std::setw(9) << "Average"
                << std::setw(11) << "Lowest" << std::setw(7) << "Hrs"
                << std::setw(11) << "Highest" << std::setw(7) << "Hrs"
-               << std::setw(15) << "Status" << "Recommendation\n";
+               << std::setw(33) << "Status" << "Recommendation\n";
 
+    int count = 0;
     SleepRecord r;
     while (inFile >> std::quoted(r.username) >> std::quoted(r.gender) >> r.age
                   >> std::quoted(r.category) >> r.total >> r.average
                   >> std::quoted(r.lowDay) >> r.lowHrs
                   >> std::quoted(r.highDay) >> r.highHrs
                   >> std::quoted(r.status) >> std::quoted(r.advice)) {
-        reportFile << std::setw(15) << r.username << std::setw(8) << r.gender
+        ++count;
+        reportFile << std::left
+                   << std::setw(15) << r.username << std::setw(8) << r.gender
                    << std::setw(5) << r.age << std::setw(15) << r.category
                    << std::setw(8) << r.total << std::setw(9) << r.average
                    << std::setw(11) << r.lowDay << std::setw(7) << r.lowHrs
                    << std::setw(11) << r.highDay << std::setw(7) << r.highHrs
-                   << std::setw(15) << r.status << r.advice << '\n';
+                   << std::setw(33) << r.status << r.advice << '\n';
     }
 
-    if (!inFile.eof()) {
-        std::cout << "Error reading sleep data.\n";
+    if (count == 0) {
+        std::cout << "Warning: sleepData.txt had 0 readable records.\n";
+    } else if (!inFile.eof()) {
+        std::cout << "Error reading sleep data after " << count << " record(s).\n";
     } else {
-        std::cout << "Report saved to " << reportFilename << ".\n";
+        std::cout << "Report saved to " << reportFilename << " (" << count << " record(s)).\n";
     }
 }
 
@@ -183,6 +188,11 @@ void saveWeeklyRecordToTxt(const UserProfile& profile,
             << data.dailyTotal[data.maxDayIndex] << ' '
             << std::quoted(eval.status) << ' '
             << std::quoted(eval.recommendation) << '\n';
+
+    if (!outFile.good()) {
+        std::cout << "Error writing to sleepData.txt.\n";
+        return;
+    }
     outFile.close();
 
     exportReport(recordFilename);
