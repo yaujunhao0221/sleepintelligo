@@ -1,0 +1,2 @@
+Username       Gender  Age  Category       Total   Average  Lowest     Hrs    Highest    Hrs    Status         Recommendation
+Alex           M       30   Adult          49.00   7.00     Monday     7.00   Monday     7.00   Within Recommended RangeJust maintain it! Your weekly sleep habit is healthy.
