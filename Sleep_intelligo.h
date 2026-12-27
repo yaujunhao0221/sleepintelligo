@@ -1,7 +1,11 @@
- #ifndef SLEEP_INTELLIGO_H
+#ifndef SLEEP_INTELLIGO_H
 #define SLEEP_INTELLIGO_H
 
 #include <string>
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
+
 
 /*
  * ============================================================================
@@ -20,80 +24,191 @@
  */
 
 const int DAYS_IN_WEEK = 7;
+const int SLEEP_TYPES = 2;
+const int NAP = 0;
+const int NIGHT = 1;
 const double LOW_SLEEP_THRESHOLD = 3.0;
 const std::string DAY_NAMES[DAYS_IN_WEEK] = {
     "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
 };
 
 class UserProfile {
-public:
+private:
     std::string username;
     int age = 0;
     std::string gender;      // "M" or "F"
     std::string ageCategory; // "Youth", "Adult", "Elder"
+public:
+    UserProfile();
+
+    void setIdentity(const std::string& name, const std::string& g);
+    void setAge(int newAge);
+
+    const std::string& getUsername() const;
+    const std::string& getGender() const;
+    const std::string& getAgeCategory() const;
+    int getAge() const;
 };
 
 class WeeklySleepData {
-public:
-    double napHours[DAYS_IN_WEEK] = {0.0};
-    double nightHours[DAYS_IN_WEEK] = {0.0};
-    double dailyTotal[DAYS_IN_WEEK] = {0.0};
-    std::string dayQuality[DAYS_IN_WEEK];
+private:
+    double hours[DAYS_IN_WEEK][SLEEP_TYPES];
+    double weeklyTotal, weeklyAverage;
+    int minDayIndex, maxDayIndex;
+    unsigned int lowDays;
+    bool recorded;
 
-    double weeklyTotal = 0.0;
-    double weeklyAverage = 0.0;
-    int minDayIndex = 0;
-    int maxDayIndex = 0;
-    bool recorded = false;
+public:
+    WeeklySleepData();
+
+    void setDay(int day, double nap, double night);
+    void setSummary(double total, double average,
+                    int minDay, int maxDay);
+
+    double getHours(int day, int type) const;
+    double getDailyTotal(int day) const;
+    std::string getQuality(int day) const;
+
+    double getTotal() const;
+    double getAverage() const;
+    int getMinDay() const;
+    int getMaxDay() const;
+
+    bool isLowDay(int day) const;
+    bool isRecorded() const;
 };
 
 class EvaluationResult {
+private:
+    double minRecommended, maxRecommended;
+    std::string status, recommendation;
+    bool good;
+
 public:
-    double minRecommended = 0.0;
-    double maxRecommended = 0.0;
-    std::string status;
-    std::string recommendation;
-    bool isGoodPerformance = false;
+   EvaluationResult();
+
+    void setRange(double low, double high);
+    void setResult(const std::string& s,
+                   const std::string& r, bool isGood);
+    void reset();
+
+    double getMin() const;
+    double getMax() const;
+
+    const std::string& getStatus() const;
+    const std::string& getRecommendation() const;
+
+    bool isGood() const;
 };
 
-// --- 11 Core Process Functions ---
-// 1. User verification & age/gender classification
-bool loadAndVerifyUser(UserProfile& profile, const std::string& infoFilename);
-// 2. Last week's Monday-to-Monday date range
+// Template function for input validation
+template <typename T>
+T readNumber(const std::string& prompt, T minValue, T maxValue) {
+    std::string line;
+
+    while (true) {
+        std::cout << prompt;
+
+        if (!std::getline(std::cin, line))
+            std::exit(0);
+
+        std::stringstream ss(line);
+        T value;
+        char extra;
+
+        if (ss >> value && !(ss >> extra) &&
+            value >= minValue && value <= maxValue)
+            return value;
+
+        std::cout << "Invalid input. Enter a value from "
+                  << minValue << " to " << maxValue << ".\n";
+    }
+}
+
+// Function for Y/N input validation
+char readChoice(const std::string& prompt,
+                const std::string& allowed);
+
+// --- Core Process Functions ---
+
+// 1. Welcome message
+void printWelcomeMessage();
+
+// 2. User verification & age/gender classification
+bool loadAndVerifyUser(UserProfile& profile,
+                       const std::string& infoFilename);
+
+// 3. Last week's Monday-to-Monday date range
 void getLastWeekDates();
-// 3. 7-day nap/night input with < 3.0h typo validation
-void inputDailySleepAndValidate(WeeklySleepData& data, const UserProfile& profile);
-// 4. Weekly total, average, min day, max day
+
+// 4. 7-day nap/night input with < 3.0h typo validation
+void inputDailySleepAndValidate(WeeklySleepData& data,
+                                const UserProfile& profile);
+
+// 5. Weekly total, average, min day, max day
 void calculateWeeklySummary(WeeklySleepData& data);
-// 5. Query specific day quality (default Wednesday)
+
+// 6. Find minimum and maximum values
+void findMinMax(const double* values, int size,
+                int* minIndex, int* maxIndex);
+
+// 7. Query specific day quality
 void querySpecificDayQuality(const WeeklySleepData& data);
-// 6. Display 7-day table & weekly summary
-void displayWeeklyStatistics(const WeeklySleepData& data, const UserProfile& profile);
-// 7. Evaluate weekly average against age/gender target range
-void evaluateSleepByCategoryAndGender(const WeeklySleepData& data,
-                                      const UserProfile& profile,
-                                      EvaluationResult& eval);
-// 8. Display personalized recommendation
+
+// 8. Display 7-day table & weekly summary
+void displayWeeklyStatistics(const WeeklySleepData& data,
+                             const UserProfile& profile);
+
+// 9. Evaluate weekly average against age/gender target range
+void evaluateSleepByCategoryAndGender(
+    const WeeklySleepData& data,
+    const UserProfile& profile,
+    EvaluationResult& eval);
+
+// 10. Display evaluation
+void displayEvaluation(const WeeklySleepData& data,
+                       const EvaluationResult& eval);
+
+// 11. Display personalized recommendation
 void displaySleepRecommendation(const EvaluationResult& eval);
-// 9. Print formatted Good Performance Report
-void generateGoodPerformanceReport(const UserProfile& profile,
-                                   const WeeklySleepData& data,
-                                   const EvaluationResult& eval);
-// 10. Save weekly record block to sleep_records.txt
-void saveWeeklyRecordToTxt(const UserProfile& profile,
-                           const WeeklySleepData& data,
-                           const EvaluationResult& eval,
-                           const std::string& recordFilename);
-// 11. Recall saved records from sleep_records.txt
-void recallLastWeekRecordsFromTxt(const UserProfile& profile,
-                                  const std::string& recordFilename);
+
+// 12. Print formatted Good Performance Report
+void generateGoodPerformanceReport(
+    const UserProfile& profile,
+    const WeeklySleepData& data,
+    const EvaluationResult& eval);
+
+// 13. Save weekly record to text file
+void saveWeeklyRecordToTxt(
+    const UserProfile& profile,
+    const WeeklySleepData& data,
+    const EvaluationResult& eval,
+    const std::string& recordFilename);
+
+// 14. Save binary backup
+void saveBinaryRecord(const UserProfile& profile,
+                      const WeeklySleepData& data);
+
+// 15. Display binary backup
+void showBinaryBackup(const UserProfile& profile);
+
+// 16. Write username to log file
+void writeLog(const std::string& username);
+
+// 17. Recall saved records from text file
+void recallLastWeekRecordsFromTxt(
+    const UserProfile& profile,
+    const std::string& recordFilename);
 
 // Session control helpers
-void runPatientSession(UserProfile& profile,
-                       WeeklySleepData& data,
-                       EvaluationResult& eval,
-                       const std::string& recordFilename);
+void runPatientSession(
+    UserProfile& profile,
+    WeeklySleepData& data,
+    EvaluationResult& eval,
+    const std::string& recordFilename);
+
 bool promptAnotherPatient();
+
 void printClosingMessage();
 
 #endif

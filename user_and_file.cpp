@@ -6,6 +6,8 @@
 #include <iomanip>
 #include <cctype>
 #include <limits>
+#include <cstdlib>
+#include <cstring>
 
 namespace {
 
@@ -25,15 +27,20 @@ std::string trimText(const std::string& text) {
 }
 
 // Read sleepData.txt and write the neat report
-void exportReport(const std::string& reportFilename) {
+void exportReport(const std::string& reportFilename) 
+{
     std::ifstream inFile("sleepData.txt");
-    if (!inFile) {
+
+    if (!inFile) 
+    {
         std::cout << "Unable to open data file.\n";
         return;
     }
 
     std::ofstream reportFile(reportFilename);
-    if (!reportFile) {
+
+    if (!reportFile) 
+    {
         std::cout << "Unable to create report file.\n";
         return;
     }
@@ -44,39 +51,42 @@ void exportReport(const std::string& reportFilename) {
                << std::setw(8) << "Total" << std::setw(9) << "Average"
                << std::setw(11) << "Lowest" << std::setw(7) << "Hrs"
                << std::setw(11) << "Highest" << std::setw(7) << "Hrs"
-               << std::setw(33) << "Status" << "Recommendation\n";
+               << std::setw(27) << "Status" << "Recommendation\n";
 
-    int count = 0;
     SleepRecord r;
+
     while (inFile >> std::quoted(r.username) >> std::quoted(r.gender) >> r.age
                   >> std::quoted(r.category) >> r.total >> r.average
                   >> std::quoted(r.lowDay) >> r.lowHrs
                   >> std::quoted(r.highDay) >> r.highHrs
                   >> std::quoted(r.status) >> std::quoted(r.advice)) {
-        ++count;
-        reportFile << std::left
-                   << std::setw(15) << r.username << std::setw(8) << r.gender
+
+        reportFile << std::setw(15) << r.username << std::setw(8) << r.gender
                    << std::setw(5) << r.age << std::setw(15) << r.category
                    << std::setw(8) << r.total << std::setw(9) << r.average
                    << std::setw(11) << r.lowDay << std::setw(7) << r.lowHrs
                    << std::setw(11) << r.highDay << std::setw(7) << r.highHrs
-                   << std::setw(33) << r.status << r.advice << '\n';
+                   << std::setw(27) << r.status << r.advice << '\n';
     }
 
-    if (count == 0) {
-        std::cout << "Warning: sleepData.txt had 0 readable records.\n";
-    } else if (!inFile.eof()) {
-        std::cout << "Error reading sleep data after " << count << " record(s).\n";
-    } else {
-        std::cout << "Report saved to " << reportFilename << " (" << count << " record(s)).\n";
+    if (!inFile.eof()) 
+    {
+        std::cout << "Error reading sleep data.\n";
+    } 
+    else 
+    {
+        std::cout << "Report saved to " << reportFilename << ".\n";
     }
-}
+} // End of exportReport()
 
-} // namespace
+} // End of anonymous namespace
 
-bool loadAndVerifyUser(UserProfile& profile, const std::string& infoFilename) {
+bool loadAndVerifyUser(UserProfile& profile, const std::string& infoFilename) 
+{
     std::ifstream file(infoFilename);
-    if (!file.is_open()) {
+
+    if (!file.is_open()) 
+    {
         std::cout << "Error: Unable to open " << infoFilename << ".\n";
         return false;
     }
@@ -88,56 +98,55 @@ bool loadAndVerifyUser(UserProfile& profile, const std::string& infoFilename) {
 
     std::string line;
     bool found = false;
-    while (std::getline(file, line)) {
+
+    while (std::getline(file, line)) 
+    {
         if (trimText(line).empty()) continue;
+
         std::stringstream ss(line);
         std::string fileUser, fileGender;
-        if (std::getline(ss, fileUser, ',') && std::getline(ss, fileGender)) {
-            if (trimText(fileUser) == inputName) {
-                profile.username = inputName;
+
+        if (std::getline(ss, fileUser, ',') && std::getline(ss, fileGender)) 
+        {
+            if (trimText(fileUser) == inputName) 
+            {
                 std::string g = trimText(fileGender);
-                if (!g.empty() && (std::toupper(static_cast<unsigned char>(g[0])) == 'F')) {
-                    profile.gender = "F";
-                } else {
-                    profile.gender = "M";
+
+                if (!g.empty() &&
+                    (std::toupper(static_cast<unsigned char>(g[0])) == 'F')) 
+                {
+                    profile.setIdentity(inputName, "F");
                 }
+                else 
+                {
+                    profile.setIdentity(inputName, "M");
+                }
+
                 found = true;
                 break;
             }
         }
     }
+
     file.close();
 
-    if (!found) {
-        std::cout << "Username \"" << inputName << "\" not found in " << infoFilename << ".\n";
+    if (!found) 
+    {
+        std::cout << "Username \"" << inputName
+                  << "\" not found in " << infoFilename << ".\n";
         return false;
     }
 
     std::cout << "Username verified!\n";
-    while (true) {
-        std::cout << "Enter age (1-120): ";
-        if (std::cin >> profile.age && profile.age >= 1 && profile.age <= 120) {
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            break;
-        }
-        std::cout << "Invalid age. Please enter an integer between 1 and 120.\n";
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    }
 
-    if (profile.age < 25) {
-        profile.ageCategory = "Youth";
-    } else if (profile.age <= 59) {
-        profile.ageCategory = "Adult";
-    } else {
-        profile.ageCategory = "Elder";
-    }
+    profile.setAge(readNumber<int>("Enter age (1-120): ", 1, 120));
 
     std::cout << "\n--- USER PROFILE ---\n";
-    std::cout << "Username     : " << profile.username << "\n";
-    std::cout << "Gender       : " << profile.gender << "\n";
-    std::cout << "Age          : " << profile.age << "\n";
-    std::cout << "Age Category : " << profile.ageCategory << "\n";
+    std::cout << "Username     : " << profile.getUsername() << "\n";
+    std::cout << "Gender       : " << profile.getGender() << "\n";
+    std::cout << "Age          : " << profile.getAge() << "\n";
+    std::cout << "Age Category : " << profile.getAgeCategory() << "\n";
+
     return true;
 }
 
@@ -162,106 +171,292 @@ void getLastWeekDates() {
 }
 
 // Function 10 (updated): Append raw record to sleepData.txt, then export formatted report.
-void saveWeeklyRecordToTxt(const UserProfile& profile,
-                           const WeeklySleepData& data,
-                           const EvaluationResult& eval,
-                           const std::string& recordFilename) {
-    if (!data.recorded) {
+void saveWeeklyRecordToTxt(const UserProfile& profile,const WeeklySleepData& data,const EvaluationResult& eval,const std::string& recordFilename) 
+{
+
+    if (!data.isRecorded()) 
+    {
         std::cout << "No sleep data recorded yet. Choose Option 1 first.\n";
         return;
     }
 
+    if (eval.getStatus().empty()) 
+    {
+        std::cout << "Choose Option 4 (evaluate) before saving.\n";
+        return;
+    }
+
     std::ofstream outFile("sleepData.txt", std::ios::app);
-    if (!outFile) {
+
+    if (!outFile) 
+    {
         std::cout << "Unable to create data file.\n";
         return;
     }
 
-    outFile << std::quoted(profile.username) << ' '
-            << std::quoted(profile.gender) << ' '
-            << profile.age << ' '
-            << std::quoted(profile.ageCategory) << ' '
-            << data.weeklyTotal << ' ' << data.weeklyAverage << ' '
-            << std::quoted(DAY_NAMES[data.minDayIndex]) << ' '
-            << data.dailyTotal[data.minDayIndex] << ' '
-            << std::quoted(DAY_NAMES[data.maxDayIndex]) << ' '
-            << data.dailyTotal[data.maxDayIndex] << ' '
-            << std::quoted(eval.status) << ' '
-            << std::quoted(eval.recommendation) << '\n';
+    outFile << std::quoted(profile.getUsername()) << ' '
+            << std::quoted(profile.getGender()) << ' '
+            << profile.getAge() << ' '
+            << std::quoted(profile.getAgeCategory()) << ' '
+            << data.getTotal() << ' '
+            << data.getAverage() << ' '
+            << std::quoted(DAY_NAMES[data.getMinDay()]) << ' '
+            << data.getDailyTotal(data.getMinDay()) << ' '
+            << std::quoted(DAY_NAMES[data.getMaxDay()]) << ' '
+            << data.getDailyTotal(data.getMaxDay()) << ' '
+            << std::quoted(eval.getStatus()) << ' '
+            << std::quoted(eval.getRecommendation()) << '\n';
 
-    if (!outFile.good()) {
-        std::cout << "Error writing to sleepData.txt.\n";
-        return;
-    }
     outFile.close();
 
     exportReport(recordFilename);
+    saveBinaryRecord(profile, data);
+    writeLog(profile.getUsername());
 }
 
 void recallLastWeekRecordsFromTxt(const UserProfile& profile,
-                                  const std::string& recordFilename) {
+                                  const std::string& recordFilename) 
+{
     (void)recordFilename;
+
     std::ifstream inFile("sleepData.txt");
-    if (!inFile) {
+
+    if (!inFile)
+    {
         std::cout << "No saved records found (sleepData.txt does not exist yet).\n";
         return;
     }
 
-    char choice = 'C';
-    while (true) {
-        std::cout << "Recall records for (C) Current user [" << profile.username
-                  << "] or (A) All users? (C/A): ";
-        if (std::cin >> choice) {
-            choice = static_cast<char>(std::toupper(static_cast<unsigned char>(choice)));
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            if (choice == 'C' || choice == 'A') break;
-        }
-        std::cout << "Invalid choice. Please enter C or A.\n";
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    }
+    showBinaryBackup(profile);
+
+    char choice = readChoice(
+        "Recall (C) current user or (A) all users? (C/A): ", "CA"
+    );
 
     SleepRecord r;
     bool foundAny = false;
+
     std::cout << "\n--- SAVED RECORDS ---\n";
+
     while (inFile >> std::quoted(r.username) >> std::quoted(r.gender) >> r.age
                   >> std::quoted(r.category) >> r.total >> r.average
                   >> std::quoted(r.lowDay) >> r.lowHrs
                   >> std::quoted(r.highDay) >> r.highHrs
-                  >> std::quoted(r.status) >> std::quoted(r.advice)) {
-        if (choice == 'A' || r.username == profile.username) {
+                  >> std::quoted(r.status) >> std::quoted(r.advice)) 
+    {
+
+        if (choice == 'A' || r.username == profile.getUsername()) 
+        {
             foundAny = true;
+
             std::cout << std::fixed << std::setprecision(2)
-                      << "User: " << r.username << " (" << r.gender << ", " << r.age << ", " << r.category << ")\n"
-                      << "Total: " << r.total << " hrs | Avg: " << r.average << " hrs/day\n"
-                      << "Lowest: " << r.lowDay << " (" << r.lowHrs << " hrs) | "
-                      << "Highest: " << r.highDay << " (" << r.highHrs << " hrs)\n"
+                      << "User: " << r.username << " (" << r.gender
+                      << ", " << r.age << ", " << r.category << ")\n"
+                      << "Total: " << r.total << " hrs | Avg: "
+                      << r.average << " hrs/day\n"
+                      << "Lowest: " << r.lowDay << " (" << r.lowHrs
+                      << " hrs) | "
+                      << "Highest: " << r.highDay << " (" << r.highHrs
+                      << " hrs)\n"
                       << "Status: " << r.status << "\n"
                       << "Recommendation: " << r.advice << "\n\n";
         }
     }
 
-    if (!foundAny) {
+    if (!foundAny) 
+    {
         std::cout << "No matching records found.\n";
     }
 }
 
-bool promptAnotherPatient() {
-    char ans;
-    while (true) {
-        std::cout << "\nAnother patient? (Y/N): ";
-        if (std::cin >> ans) {
-            ans = static_cast<char>(std::toupper(static_cast<unsigned char>(ans)));
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            if (ans == 'Y') return true;
-            if (ans == 'N') return false;
-        }
-        std::cout << "Invalid input. Please enter Y or N.\n";
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    }
+bool promptAnotherPatient() 
+{
+    return readChoice("\nAnother patient? (Y/N): ", "YN") == 'Y';
 }
 
-void printClosingMessage() {
+void printClosingMessage() 
+{
     std::cout << "\nThank you for using Sleep Intelligo. Sleep well!\n";
 }
+
+void printWelcomeMessage() 
+{
+    std::cout << "=== WELCOME TO SLEEP INTELLIGO ===\n";
+}
+
+char readChoice(const std::string& prompt, const std::string& allowed) 
+{
+    std::string line;
+
+    while (true) 
+    {
+        std::cout << prompt;
+
+        if (!std::getline(std::cin, line)) 
+        {
+            std::exit(0);
+        }
+
+        line = trimText(line);
+
+        if (line.size() == 1) 
+        {
+            char c = static_cast<char>(
+                std::toupper(static_cast<unsigned char>(line[0]))
+            );
+
+            if (allowed.find(c) != std::string::npos) {
+                return c;
+            }
+        }
+
+        std::cout << "Invalid input. Please enter one of: "
+                  << allowed << "\n";
+    }
+} 
+
+// ==========================================
+// BINARY BACKUP STRUCTURE
+// ==========================================
+
+struct BinarySleepBackup
+{
+    char username[100];
+    char gender[10];
+    char category[20];
+
+    int age;
+
+    double hours[DAYS_IN_WEEK][SLEEP_TYPES];
+
+    double total;
+    double average;
+
+    int minDay;
+    int maxDay;
+};
+
+
+
+void saveBinaryRecord(const UserProfile& profile,
+                      const WeeklySleepData& data)
+{
+    std::ofstream file("sleep_backup.dat", std::ios::binary | std::ios::app);
+
+    if (!file)
+    {
+        std::cout << "Unable to save binary backup.\n";
+        return;
+    }
+
+    BinarySleepBackup backup = {};
+
+    std::strncpy(backup.username,
+                 profile.getUsername().c_str(),
+                 sizeof(backup.username) - 1);
+
+    std::strncpy(backup.gender,
+                 profile.getGender().c_str(),
+                 sizeof(backup.gender) - 1);
+
+    std::strncpy(backup.category,
+                 profile.getAgeCategory().c_str(),
+                 sizeof(backup.category) - 1);
+
+    backup.age = profile.getAge();
+
+    for (int i = 0; i < DAYS_IN_WEEK; i++)
+    {
+        for (int j = 0; j < SLEEP_TYPES; j++)
+        {
+            backup.hours[i][j] = data.getHours(i, j);
+        }
+    }
+
+    backup.total = data.getTotal();
+    backup.average = data.getAverage();
+
+    backup.minDay = data.getMinDay();
+    backup.maxDay = data.getMaxDay();
+
+    file.write(reinterpret_cast<const char*>(&backup),
+               sizeof(backup));
+
+    if (file)
+        std::cout << "Binary backup saved successfully.\n";
+    else
+        std::cout << "Error saving binary backup.\n";
+}
+
+
+
+
+void showBinaryBackup(const UserProfile& profile)
+{
+    std::ifstream file("sleep_backup.dat", std::ios::binary);
+
+    if (!file)
+    {
+        std::cout << "No binary backup found.\n";
+        return;
+    }
+
+    BinarySleepBackup backup = {};
+
+    bool found = false;
+
+    std::cout << "\n--- BINARY BACKUP RECORDS ---\n";
+
+    while (file.read(reinterpret_cast<char*>(&backup),
+                     sizeof(backup)))
+    {
+        if (profile.getUsername() == backup.username)
+        {
+            found = true;
+
+            std::cout << std::fixed << std::setprecision(2);
+
+            std::cout << "\nUsername : " << backup.username << "\n";
+            std::cout << "Gender   : " << backup.gender << "\n";
+            std::cout << "Age      : " << backup.age << "\n";
+            std::cout << "Category : " << backup.category << "\n";
+
+            std::cout << "Total    : "
+                      << backup.total << " hrs\n";
+
+            std::cout << "Average  : "
+                      << backup.average << " hrs/day\n";
+
+            std::cout << "Lowest Day  : "
+                      << DAY_NAMES[backup.minDay] << "\n";
+
+            std::cout << "Highest Day : "
+                      << DAY_NAMES[backup.maxDay] << "\n";
+        }
+    }
+
+    if (!found)
+        std::cout << "No binary backup found for this user.\n";
+
+    file.close();
+}
+
+
+void writeLog(const std::string& username)
+{
+    std::ofstream file("sleep_log.txt", std::ios::app);
+
+    if (!file)
+    {
+        std::cout << "Unable to open log file.\n";
+        return;
+    }
+
+    file << "Sleep record saved for user: "
+         << username << "\n";
+
+    file.close();
+
+    std::cout << "User activity logged successfully.\n";
+}
+

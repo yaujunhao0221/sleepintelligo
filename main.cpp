@@ -1,32 +1,35 @@
 #include "sleep_intelligo.h"
-#include <iostream>
 
-/*
- * Main Program: main
- * Purpose     : Runs the complete session flow (verify user, display last
- *               week date range, run patient session menu, and repeat
- *               session loop) by calling functions only.
- * Programmer(s): Member 1-4 (000001-000004)
- */
-int main() {
-    const std::string INFO_FILE = "userinfo.txt";
-    const std::string RECORD_FILE = "sleep_records.txt";
+int main()
+{
+    UserProfile profile;
+    WeeklySleepData data;
+    EvaluationResult eval;
 
-    std::cout << "=== WELCOME TO SLEEP INTELLIGO ===\n";
+    const std::string infoFilename = "userinfo.txt";
+    const std::string recordFilename = "sleep_records.txt";
 
-    do {
-        UserProfile profile;
-        WeeklySleepData data;
-        EvaluationResult eval;
+    // 1. Display welcome message
+    printWelcomeMessage();
 
-        if (!loadAndVerifyUser(profile, INFO_FILE)) {
-            continue;
-        }
-        getLastWeekDates();
-        runPatientSession(profile, data, eval, RECORD_FILE);
-    } while (promptAnotherPatient());
+    // 2. User verification
+    bool verified = loadAndVerifyUser(profile, infoFilename);
 
+    if (!verified)
+    {
+        std::cout << "\nUser verification failed.\n";
+        printClosingMessage();
+        return 0;
+    }
+
+    // 3. Display last week's date range
+    getLastWeekDates();
+
+    // 4. Run sleep tracking session
+    runPatientSession(profile, data, eval, recordFilename);
+
+    // 5. Closing message
     printClosingMessage();
+
     return 0;
 }
-
