@@ -18,7 +18,11 @@ struct SleepRecord {
     double total = 0.0, average = 0.0, lowHrs = 0.0, highHrs = 0.0;
 };
 
-// Helper: Trim leading/trailing whitespace from a string.
+/*
+- Helper: trimText
+- Purpose   : Removes leading and trailing whitespace characters from a string.
+- Programmer(s): Member 4 (000004)
+ */
 std::string trimText(const std::string& text) {
     size_t start = text.find_first_not_of(" \t\r\n");
     if (start == std::string::npos) return "";
@@ -26,7 +30,12 @@ std::string trimText(const std::string& text) {
     return text.substr(start, end - start + 1);
 }
 
-// Read sleepData.txt and write the neat report
+/*
+- Helper: exportReport
+- Purpose   : Reads raw records from sleepData.txt and writes a formatted
+-             table report to the target report file.
+- Programmer(s): Member 4 (000004)
+ */
 void exportReport(const std::string& reportFilename) 
 {
     std::ifstream inFile("sleepData.txt");
@@ -80,6 +89,12 @@ void exportReport(const std::string& reportFilename)
 } // End of exportReport()
 
 } // End of anonymous namespace
+/*
+- Function: loadAndVerifyUser
+- Purpose   : Verifies the entered username against userinfo.txt, sets gender,
+-             prompts for age, and prints the user profile summary.
+- Programmer(s): Member 1 (000001)
+ */
 
 bool loadAndVerifyUser(UserProfile& profile, const std::string& infoFilename) 
 {
@@ -149,7 +164,11 @@ bool loadAndVerifyUser(UserProfile& profile, const std::string& infoFilename)
 
     return true;
 }
-
+/*
+- Function: getLastWeekDates
+- Purpose   : Computes and prints last week's Monday-to-Monday date range.
+- Programmer(s): Member 1 (000001)
+ */
 void getLastWeekDates() {
     std::time_t now = std::time(nullptr);
     std::tm current = *std::localtime(&now);
@@ -170,7 +189,12 @@ void getLastWeekDates() {
               << "\n";
 }
 
-// Function 10 (updated): Append raw record to sleepData.txt, then export formatted report.
+/*
+- Function: saveWeeklyRecordToTxt
+- Purpose   : Appends the current weekly summary to sleepData.txt, exports the
+-             formatted report, saves a binary backup, and logs activity.
+- Programmer(s): Member 4 (000004)
+ */
 void saveWeeklyRecordToTxt(const UserProfile& profile,const WeeklySleepData& data,const EvaluationResult& eval,const std::string& recordFilename) 
 {
 
@@ -213,7 +237,12 @@ void saveWeeklyRecordToTxt(const UserProfile& profile,const WeeklySleepData& dat
     saveBinaryRecord(profile, data);
     writeLog(profile.getUsername());
 }
-
+/*
+- Function: recallLastWeekRecordsFromTxt
+- Purpose   : Displays binary backup records and recalls saved text records
+-             for the current user or all users.
+- Programmer(s): Member 4 (000004)
+ */
 void recallLastWeekRecordsFromTxt(const UserProfile& profile,
                                   const std::string& recordFilename) 
 {
@@ -268,22 +297,39 @@ void recallLastWeekRecordsFromTxt(const UserProfile& profile,
         std::cout << "No matching records found.\n";
     }
 }
-
+/*
+- Helper: promptAnotherPatient
+- Purpose   : Prompts whether another patient session should be started (Y/N).
+- Programmer(s): Member 1 (000001)
+ */
 bool promptAnotherPatient() 
 {
     return readChoice("\nAnother patient? (Y/N): ", "YN") == 'Y';
 }
-
+/*
+- Function: printClosingMessage
+- Purpose   : Displays the exit/farewell message for the application.
+- Programmer(s): Member 1 (000001)
+ */
 void printClosingMessage() 
 {
     std::cout << "\nThank you for using Sleep Intelligo. Sleep well!\n";
 }
-
+/*
+- Function: printWelcomeMessage
+- Purpose   : Displays the opening banner for Sleep Intelligo.
+- Programmer(s): Member 1 (000001)
+ */
 void printWelcomeMessage() 
 {
     std::cout << "=== WELCOME TO SLEEP INTELLIGO ===\n";
 }
-
+/*
+- Helper: readChoice
+- Purpose   : Reads and validates a single-character choice against allowed
+-             options (case-insensitive).
+- Programmer(s): Member 1-4 (000001-000004)
+ */
 char readChoice(const std::string& prompt, const std::string& allowed) 
 {
     std::string line;
@@ -337,7 +383,11 @@ struct BinarySleepBackup
 };
 
 
-
+/*
+- Function: saveBinaryRecord
+- Purpose   : Appends a fixed-layout binary backup record to sleep_backup.dat.
+- Programmer(s): Member 4 (000004)
+ */
 void saveBinaryRecord(const UserProfile& profile,
                       const WeeklySleepData& data)
 {
@@ -389,7 +439,12 @@ void saveBinaryRecord(const UserProfile& profile,
 }
 
 
-
+/*
+- Function: showBinaryBackup
+- Purpose   : Reads sleep_backup.dat and prints saved binary backup entries
+-             matching the active user.
+- Programmer(s): Member 4 (000004)
+ */
 
 void showBinaryBackup(const UserProfile& profile)
 {
@@ -441,7 +496,12 @@ void showBinaryBackup(const UserProfile& profile)
     file.close();
 }
 
-
+/*
+- Function: writeLog
+- Purpose   : Appends a log line recording that a sleep record was saved for
+-             the user in sleep_log.txt.
+- Programmer(s): Member 4 (000004)
+ */
 void writeLog(const std::string& username)
 {
     std::ofstream file("sleep_log.txt", std::ios::app);

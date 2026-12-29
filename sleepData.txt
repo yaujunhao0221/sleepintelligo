@@ -1,3 +1,4 @@
 "Alex" "M" 30 "Adult" 49 7 "Monday" 5 "Sunday" 9 "Within Recommended Range" "Just maintain it! Your weekly sleep habit is healthy."
 "Alex" "M" 31 "Adult" 59 8.42857 "Monday" 8 "Tuesday" 10 "Within Recommended Range" "Just maintain it! Your weekly sleep habit is healthy."
 "Alex" "M" 30 "Adult" 41 5.85714 "Monday" 5 "Sunday" 7 "Below Recommended Range" "Please sleep more and keep a consistent bedtime."
+"Alex" "M" 31 "Adult" 45 6.42857 "Monday" 5 "Tuesday" 9 "Below Recommended Range" "Please sleep more and keep a consistent bedtime."

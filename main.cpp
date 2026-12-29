@@ -1,4 +1,10 @@
 #include "sleep_intelligo.h"
+/*
+- Function: main
+- Purpose   : Initializes profile, weekly sleep, and evaluation objects; runs
+-             verification, date range display, session loop, and closing banner.
+- Programmer(s): Member 1-4 (000001-000004)
+ */
 
 int main()
 {
